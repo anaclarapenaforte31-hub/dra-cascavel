@@ -45,7 +45,7 @@ ${S?'<button class="outro" data-ac="misto">Novo simulado misto, 14 questões</bu
 ${n?`<button class="outro" data-ac="erros">Refazer ${n===1?'1 erro':n+' erros'}</button>`:''}
 <h2>Como ela corrige</h2><div class="tons">${Object.entries(TONS).map(([k,t])=>`<button data-ac="tom" data-v="${k}" aria-pressed="${D.tom===k}">${cascavel(k)}<b>${t.n}</b><small>${t.d}</small></button>`).join('')}</div>
 <h2>Treinar por área</h2>${AREAS.map(a=>{const l=QUESTOES.filter(q=>q.a===a.id),s=soma(l);return `<button class="area" data-ac="area" data-v="${a.id}"><b>${a.n}</b><span>${s.f} de ${l.length} feitas</span>${barra(l)}</button>`}).join('')}
-<p class="rodape">Questões autorais, no estilo das provas, com voz sintética. Servem para estudo e não substituem a diretriz vigente nem o julgamento clínico.</p>`},
+<p class="rodape">${QUESTOES.length} questões autorais, no formato de Enamed, Enare, Revalida e SURCE, com voz sintética. Servem para estudo e não substituem a diretriz vigente nem o julgamento clínico.</p>`},
 erros(){const l=erros();return `<h1 class="titulo">Caderno de erros</h1><p>Cada questão sai daqui depois de dois acertos seguidos.</p>
 ${l.length?`<button class="principal" data-ac="erros">Refazer ${l.length===1?'1 questão':l.length+' questões'}</button><h2>Para refazer</h2>${l.map(q=>`<button class="area" data-ac="uma" data-v="${q.id}"><b>${esc(q.t)}</b><span>${D.hist[q.id].s?'falta 1 acerto':'faltam 2 acertos'}</span><small>${nomeArea(q.a)}</small></button>`).join('')}`
 :`<div class="vazio">${cascavel('i')}<h2>Nenhum erro guardado</h2><p class="mute">Ou você é brilhante, ou ainda não começou.</p><button class="principal" data-ac="misto">Fazer um simulado misto</button></div>`}`},
@@ -55,11 +55,11 @@ desempenho(){const s=soma(QUESTOES),pct=s.v?Math.round(s.c/s.v*100)+'%':'0%';ret
 <p class="rodape">A barra mostra a última resposta de cada questão: verde para certa, vermelho para errada, vazio para não feita.</p>`},
 prova(){const S=D.sessao,q=POR[S.ids[S.i]],r=S.r[S.i],feita=r!=null,certo=feita&&r===q.c;return `
 <div class="prova"><button class="redondo" data-ac="sair" aria-label="Sair">${I.x}</button><div class="barra"><i style="width:${(S.i+(feita?1:0))/S.ids.length*100}%"></i></div><span>${S.i+1}/${S.ids.length}</span><button class="redondo" data-ac="som" aria-label="${D.som?'Desligar voz automática':'Ligar voz automática'}">${D.som?I.som:I.mudo}</button></div>
-<div class="meta"><b>${nomeArea(q.a)}</b><span>Questão autoral</span><span>Tom: ${TONS[D.tom].n}</span></div>
+<div class="meta"><b>${nomeArea(q.a)}</b><span>Autoral, no formato ${q.b}</span><span>Tom: ${TONS[D.tom].n}</span></div>
 <p class="enun">${esc(q.s)}</p>${q.f?figura(q.f):''}
-<div class="opcoes">${q.o.map((o,k)=>`<button class="op ${feita?(k===q.c?'certa':k===r?'errada':'fora'):''}" data-ac="resp" data-v="${k}" ${feita?'disabled':''}><i>${'ABCD'[k]}</i><span>${esc(o)}</span>${feita&&k===q.c?I.ok:feita&&k===r?I.x:''}</button>`).join('')}</div>
-${feita?`<section class="corr ${certo?'ok':''}" aria-live="polite"><div class="fala">${cascavel(certo&&D.tom==='x'?'i':D.tom)}<div><h2>${certo?'Acertou':'Errou. É a '+'ABCD'[q.c]}</h2>${certo?ouvir('ok'+D.tom+S.f,'Ouvir'):ouvir(q.id+D.tom,'Ouvir a bronca')}</div></div>
-<p class="bronca">${esc(certo?ACERTO[D.tom][S.f]:q[D.tom].replace(/á dê três/gi,'AD III').replace(/[Cc]áps/g,'CAPS').replace('beta agá cê gê','beta-hCG').replace('a, cê, dáblio, ípsilon','ACWY').replace('grupo cê','grupo C').replace('plano bê','plano B').replace('da eca','da ECA').replace('com fast','com FAST').replace(/^(.)/,c=>c.toUpperCase()))}</p>
+<div class="opcoes">${q.o.map((o,k)=>`<button class="op ${feita?(k===q.c?'certa':k===r?'errada':'fora'):''}" data-ac="resp" data-v="${k}" ${feita?'disabled':''}><i>${'ABCDE'[k]}</i><span>${esc(o)}</span>${feita&&k===q.c?I.ok:feita&&k===r?I.x:''}</button>`).join('')}</div>
+${feita?`<section class="corr ${certo?'ok':''}" aria-live="polite"><div class="fala">${cascavel(certo&&D.tom==='x'?'i':D.tom)}<div><h2>${certo?'Acertou':'Errou. É a '+'ABCDE'[q.c]}</h2>${certo?ouvir('ok'+D.tom+S.f,'Ouvir'):ouvir(q.id+D.tom,'Ouvir a bronca')}</div></div>
+<p class="bronca">${esc(certo?ACERTO[D.tom][S.f]:q[D.tom].replace(/á dê três/gi,'AD III').replace(/[Cc]áps/g,'CAPS').replace('beta agá cê gê','beta-hCG').replace('a, cê, dáblio, ípsilon','ACWY').replace('grupo cê','grupo C').replace('plano bê','plano B').replace('da eca','da ECA').replace('bê cê gê','BCG').replace('com fast','com FAST').replace(/^(.)/,c=>c.toUpperCase()))}</p>
 <div class="porque"><div><h3>Por quê</h3><p>${esc(q.e)}</p></div><div><h3>Para não esquecer</h3><p class="an">${esc(q.an)}</p></div><div><h3>Referência</h3><p class="ref">${esc(q.r)}</p></div></div></section>
 <button class="principal" data-ac="prox">${S.i+1<S.ids.length?'Próxima':'Ver meu resultado'}</button>`:''}`},
 fim(){const S=D.sessao,c=S.r.filter((r,i)=>r===POR[S.ids[i]].c).length,n=S.ids.length,k=nivel(c,n),er=S.ids.filter((id,i)=>S.r[i]!==POR[id].c);return `
@@ -70,6 +70,7 @@ ${er.length?`<button class="principal" data-ac="refazer">Refazer ${er.length===1
 const nivel=(c,n)=>c/n>=.8?2:c/n>=.5?1:0;
 
 function figura(f){
+  if(f==='surto')return `<figure class="fig"><table><tr><th>Alimento</th><th>Comeram: doentes/total</th><th>Não comeram: doentes/total</th></tr>${[['Arroz','45/90','5/10'],['Frango','32/60','18/40'],['Maionese','40/50','10/50'],['Suco','20/42','30/58']].map(l=>`<tr><th>${l[0]}</th><td>${l[1]}</td><td>${l[2]}</td></tr>`).join('')}</table></figure>`;
   if(f==='tab')return `<figure class="fig"><table><tr><th></th><th>Doentes</th><th>Sadios</th><th>Total</th></tr><tr><th>Teste positivo</th><td>90</td><td>90</td><td>180</td></tr><tr><th>Teste negativo</th><td>10</td><td>810</td><td>820</td></tr><tr><th>Total</th><td>100</td><td>900</td><td>1.000</td></tr></table></figure>`;
   const rr=[34,52,27,45,30,61,36,28,49],W=400;let x=10,d='M0 60',fx=0;
   const ond=ate=>{for(;fx<ate;fx+=2)d+=`L${fx} ${(60+Math.sin(fx*.9)*1.8+Math.sin(fx*.53+1)*1.5).toFixed(1)}`};
@@ -105,5 +106,8 @@ const AC={
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ac]');if(b)AC[b.dataset.ac](b.dataset.v,b)});
 ir('treinar');
-if('serviceWorker'in navigator&&!window.claude&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator&&!window.claude&&isSecureContext){const tinha=!!navigator.serviceWorker.controller;let foi=false;
+  navigator.serviceWorker.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{});
+  // versão nova instalada: recarrega, mas nunca no meio de uma questão
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(tinha&&!foi&&vista!=='prova'&&vista!=='fim'){foi=true;location.reload()}})}
 }
